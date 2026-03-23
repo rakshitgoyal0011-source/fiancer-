@@ -10,10 +10,12 @@ import { Dashboard } from './components/Dashboard';
 import { HistoryPanel } from './components/HistoryPanel';
 import { SettingsPanel } from './components/SettingsPanel';
 import { AnimatePresence } from 'framer-motion';
+import { useUser } from './contexts/UserContext';
 
 type AppState = 'landing' | 'upload' | 'processing' | 'configuration' | 'dashboard' | 'analytics' | 'projects';
 
 function App() {
+  const { isAuthenticated, logout } = useUser();
   const [appState, setAppState] = useState<AppState>('landing');
   const [isEditing, setIsEditing] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -25,6 +27,21 @@ function App() {
   const [growth, setGrowth] = useState(15.0);
   const [cogs, setCogs] = useState(28.5);
   const [opex, setOpex] = useState(-5.0);
+
+  // Redirect to landing if not authenticated and trying to access protected routes
+  useEffect(() => {
+    if (!isAuthenticated && appState !== 'landing') {
+      setAppState('landing');
+    }
+  }, [isAuthenticated, appState]);
+
+  const handleLogout = () => {
+    logout();
+    setAppState('landing');
+    setIsHistoryOpen(false);
+    setIsSettingsOpen(false);
+    setIsEditing(false);
+  };
 
   useEffect(() => {
     if (isLightMode) {
@@ -46,6 +63,7 @@ function App() {
         onSettingsToggle={() => { setIsSettingsOpen(!isSettingsOpen); setIsHistoryOpen(false); }}
         onAnalytics={() => setAppState('analytics')}
         onProjects={() => setAppState('projects')}
+        onLogout={handleLogout}
       />}
 
       <main className="flex-1 relative overflow-y-auto z-10 flex flex-col">

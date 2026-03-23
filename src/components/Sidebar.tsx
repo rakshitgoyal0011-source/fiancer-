@@ -6,9 +6,10 @@ interface SidebarProps {
     onSettingsToggle: () => void;
     onAnalytics: () => void;
     onProjects: () => void;
+    onLogout: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ onNewUpload, onHistoryToggle, onSettingsToggle, onAnalytics, onProjects }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ onNewUpload, onHistoryToggle, onSettingsToggle, onAnalytics, onProjects, onLogout }) => {
     return (
         <aside className="glass-sidebar w-64 flex-shrink-0 flex flex-col justify-between h-full z-20">
             <div className="flex flex-col h-full p-6">
@@ -44,7 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNewUpload, onHistoryToggle, 
                         <span className="material-symbols-outlined text-xl">settings</span>
                         <p className="text-sm font-medium">Settings</p>
                     </button>
-                    <button className="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-white/5 w-full transition-colors text-left">
+                    <button onClick={onLogout} className="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-white/5 w-full transition-colors text-left">
                         <span className="material-symbols-outlined text-xl">logout</span>
                         <p className="text-sm font-medium">Log Out</p>
                     </button>
