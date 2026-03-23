@@ -1,10 +1,23 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { TrendingUp, Hexagon, Zap, Shield, BarChart3, ChevronRight, ChevronDown } from 'lucide-react';
+import { LoginForm } from './LoginForm';
+import { useUser } from '../contexts/UserContext';
 
 export const LandingPage: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
     const featuresRef = useRef<HTMLDivElement>(null);
     const scrollToFeatures = () => featuresRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const [showLoginForm, setShowLoginForm] = useState(false);
+    const { login } = useUser();
+
+    const handleLogin = async (email: string, password: string) => {
+        const success = await login(email, password);
+        if (success) {
+            setShowLoginForm(false);
+            onLogin();
+        }
+        return success;
+    };
 
     return (
         <div className="flex-1 flex flex-col items-center justify-start z-10 w-full relative h-full overflow-y-auto overflow-x-hidden scrollbar-hide">
@@ -39,7 +52,7 @@ export const LandingPage: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
                     </p>
 
                     <motion.button
-                        onClick={onLogin}
+                        onClick={() => setShowLoginForm(true)}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="mt-12 px-12 py-5 rounded-full bg-white text-obsidian font-bold text-xl font-sans inline-flex items-center space-x-3 shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:shadow-[0_0_50px_rgba(255,255,255,0.5)] transition-shadow duration-300"
@@ -135,7 +148,7 @@ export const LandingPage: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
                         Traditional financial modeling is broken. Financer transforms your tedious spreadsheet busywork into an interactive, visually stunning intelligence platform. Don't just present data—experience it.
                     </p>
                     <motion.button
-                        onClick={onLogin}
+                        onClick={() => setShowLoginForm(true)}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="px-8 py-4 rounded-full bg-accent-cyan/10 text-accent-cyan font-bold text-lg font-sans border border-accent-cyan/30 hover:border-accent-cyan shadow-[0_0_20px_rgba(0,240,255,0.2)] hover:shadow-[0_0_30px_rgba(0,240,255,0.4)] transition-all duration-300"
@@ -144,6 +157,23 @@ export const LandingPage: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
                     </motion.button>
                 </div>
             </motion.div>
+
+            {/* Login Modal */}
+            <AnimatePresence>
+                {showLoginForm && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                        onClick={() => setShowLoginForm(false)}
+                    >
+                        <div onClick={(e) => e.stopPropagation()}>
+                            <LoginForm onLogin={handleLogin} onClose={() => setShowLoginForm(false)} />
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
